@@ -1139,6 +1139,14 @@ button {
         gap: 12px;
     }
 
+    #gallery-mesas {
+        grid-template-columns: 1fr;
+    }
+
+    #gallery-sillas {
+        grid-template-columns: 1fr;
+    }
+
     .gallery-item {
         aspect-ratio: 1 / 1;
     }
