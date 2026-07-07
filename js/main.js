@@ -261,6 +261,7 @@
     // Touch zoom
     let lastTouchDist  = 0;
     let lastTouchTime  = 0;
+    let carouselHistoryEntry = false;
 
 
     /* ══════════════════════════════════════════════════
@@ -395,16 +396,36 @@
         updateCarouselImage();
         modal.classList.add('active');
         document.body.style.overflow = 'hidden';
+        pushCarouselHistory();
 
         // Show zoom hint
         zoomHint.classList.remove('hidden');
         setTimeout(() => zoomHint.classList.add('hidden'), 3000);
     }
 
-    function closeCarousel() {
+    function pushCarouselHistory() {
+        if (carouselHistoryEntry) return;
+
+        try {
+            history.pushState({ ...(history.state || {}), carouselOpen: true }, '', window.location.href);
+            carouselHistoryEntry = true;
+        } catch (error) {
+            carouselHistoryEntry = false;
+        }
+    }
+
+    function closeCarousel(options = {}) {
+        const { syncHistory = true } = options;
+        const wasActive = modal.classList.contains('active');
+
         modal.classList.remove('active');
         document.body.style.overflow = '';
         resetZoom();
+
+        if (syncHistory && wasActive && carouselHistoryEntry) {
+            carouselHistoryEntry = false;
+            history.back();
+        }
     }
 
     function navigateCarousel(direction) {
@@ -448,6 +469,16 @@
             case 'ArrowLeft':  navigateCarousel(-1);  break;
             case 'ArrowRight': navigateCarousel(1);   break;
         }
+    });
+
+    window.addEventListener('popstate', () => {
+        if (!modal.classList.contains('active')) {
+            carouselHistoryEntry = false;
+            return;
+        }
+
+        carouselHistoryEntry = false;
+        closeCarousel({ syncHistory: false });
     });
 
 
